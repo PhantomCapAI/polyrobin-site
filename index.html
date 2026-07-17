@@ -105,7 +105,7 @@
 
   <section id="how">
     <div class="h2">Not a casino. An analyst.</div>
-    <p class="sub">A seamless BankrBot × Polymarket integration — analyze and act on prediction markets, right from X.</p>
+    <p class="sub">The analyst layer on Bankr's Polymarket rails. It finds the edge and shows the math — you confirm before anything moves.</p>
     <div class="grid">
       <div class="card"><div class="k">Estimate</div><h3>Independent probability</h3><p>Forms its own read from news, on-chain signals, sentiment, and the resolution criteria — not the market's own price.</p></div>
       <div class="card"><div class="k">Edge</div><h3>Transparent math</h3><p>Shows its probability vs. the market price → expected value, net of fees and slippage. Every number, in the open.</p></div>
@@ -121,15 +121,15 @@
       <div class="reply">
         <div class="head"><span class="verdict v">Value</span><span style="color:var(--ink-faint)">a real edge</span></div>
         <div class="l">Will &lt;fighter&gt; win tonight? · Polymarket</div>
-        <div class="l">YES 0.52 · est 0.58 · conv 68/100</div>
-        <div class="l">edge +6pts → net EV <span class="g">+11.5%</span> · gate 4 ✅</div>
-        <div class="l mut">recent form + matchup favor &lt;fighter&gt; → want to size a bet? tell me your stake, or ask <span class="tag">why</span></div>
+        <div class="l">YES 52¢ / NO 50¢ · 2¢ to trade · <span class="g">deep enough to exit ✅</span></div>
+        <div class="l">i make YES worth ~58¢ — 6¢ of value, ~1¢ fee, <span class="g">~5¢ left</span></div>
+        <div class="l mut">recent form + matchup favor &lt;fighter&gt; → want to bet? i'll show both sides to pick, or ask <span class="tag">why</span> for the math</div>
       </div>
       <div class="reply">
         <div class="head"><span class="verdict s">Stand down</span><span style="color:var(--ink-faint)">no edge</span></div>
         <div class="l">15-min BTC up/down · Polymarket</div>
-        <div class="l">up 0.495 · down 0.505 · ~coin-flip</div>
-        <div class="l">taker fees erase any edge · gate 4 <span class="r">❌</span></div>
+        <div class="l">up 50¢ / down 50¢ · ~coin-flip</div>
+        <div class="l">taker fees eat any edge · no durable edge to trade <span class="r">❌</span></div>
         <div class="l mut">near-efficient noise; no durable edge → standing down. not worth the fee.</div>
       </div>
     </div>
@@ -152,8 +152,8 @@
       @bankrbot using the polyrobin skill, what's the edge on "&lt;market&gt;"?<br>
       <span class="c"># discover</span><br>
       @bankrbot using the polyrobin skill, show me the markets for the World Cup winner<br>
-      <span class="c"># friend bet</span><br>
-      @bankrbot using the polyrobin skill, bet $100 my friend loses money on memes this week
+      <span class="c"># probability</span><br>
+      @bankrbot using the polyrobin skill, give me your independent probability for "&lt;market&gt;" and explain why
     </div>
   </section>
 
