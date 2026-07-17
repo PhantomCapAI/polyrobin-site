@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyRobin — a safety-first prediction-market analyst on BankrBot</title>
+<meta name="description" content="PolyRobin is a safety-first prediction-market co-pilot for BankrBot. It builds its own probability, shows the edge and the math, runs 7 hard safety gates, and tells you to walk away when there's no edge.">
+<meta property="og:title" content="PolyRobin — prediction-market analyst on BankrBot">
+<meta property="og:description" content="Independent probability, transparent edge math, 7 hard safety gates. An analyst that guides you — never a black-box trader.">
+<meta name="theme-color" content="#070a0b">
+<link rel="icon" type="image/png" href="logo.png">
+<meta property="og:image" content="logo.png">
+<style>
+  :root{
+    --bg:#070a0b; --bg-glow:#0c1a15; --panel:#0f1618; --panel-2:#0b1113;
+    --line:#1c2a2c; --line-2:#26383a; --ink:#eaf3f0; --ink-dim:#93a9a8; --ink-faint:#5f7473;
+    --value:#31e08c; --value-deep:#15b873; --stand:#ff6a6a; --gold:#f4c860; --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(900px 520px at 78% -8%, var(--bg-glow) 0%, transparent 60%), var(--bg);
+    color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  ::selection{background:rgba(49,224,140,.25)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace}
+  .tnum{font-variant-numeric:tabular-nums}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.82rem 1.35rem;border-radius:999px;font-weight:650;font-size:.95rem;border:1px solid transparent;transition:transform .12s ease,background .15s,border-color .15s,color .15s}
+  .btn:focus-visible{outline:2px solid var(--value);outline-offset:3px}
+  .btn.primary{background:var(--value);color:#04231a}
+  .btn.primary:hover{background:var(--value-deep);transform:translateY(-1px)}
+  .btn.ghost{border-color:var(--line-2);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--value);color:var(--value)}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+  .brand{font-weight:800;letter-spacing:-.02em;font-size:1.12rem;display:flex;align-items:center;gap:.5rem}
+  .brand .logo{height:30px;width:30px;object-fit:contain;mix-blend-mode:screen}
+  .nav-links{display:flex;gap:1.4rem;align-items:center;color:var(--ink-dim);font-size:.92rem}
+  .nav-links a:hover{color:var(--ink)}
+  header.hero{position:relative;padding:74px 0 46px;text-align:center;overflow:hidden}
+  .rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0}
+  .rings::before{content:"";width:min(760px,120vw);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle, transparent 0 6%, rgba(49,224,140,.10) 6% 6.6%, transparent 6.6% 18%, rgba(49,224,140,.07) 18% 18.5%, transparent 18.5% 33%, rgba(49,224,140,.05) 33% 33.4%, transparent 33.4% 50%);
+    -webkit-mask:radial-gradient(circle, #000 40%, transparent 72%); mask:radial-gradient(circle, #000 40%, transparent 72%); opacity:.9}
+  .hero .inner{position:relative;z-index:1}
+  .eyebrow{display:inline-block;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--value);border:1px solid var(--line-2);border-radius:999px;padding:.38rem .85rem;margin-bottom:24px}
+  h1{font-size:clamp(2.4rem,6.6vw,4.2rem);line-height:1.02;letter-spacing:-.035em;font-weight:840;text-wrap:balance;margin-bottom:18px}
+  h1 .dot{color:var(--value)} h1 .dot.no{color:var(--stand)}
+  .lede{max-width:600px;margin:0 auto 30px;color:var(--ink-dim);font-size:clamp(1.02rem,2.3vw,1.2rem);text-wrap:balance}
+  .cta{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+  section{padding:44px 0}
+  .h2{font-size:clamp(1.5rem,3.4vw,2.05rem);letter-spacing:-.02em;font-weight:760;text-wrap:balance;margin-bottom:8px}
+  .sub{color:var(--ink-dim);margin-bottom:26px;max-width:600px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  .card .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px}
+  .card h3{font-size:1.05rem;margin-bottom:8px;letter-spacing:-.01em}
+  .card p{color:var(--ink-dim);font-size:.94rem}
+  .replies{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .reply{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:18px;overflow-x:auto}
+  .reply .head{display:flex;align-items:center;gap:.5rem;margin-bottom:12px;font-size:.82rem}
+  .verdict{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .55rem;border-radius:6px}
+  .verdict.v{background:rgba(49,224,140,.14);color:var(--value)}
+  .verdict.s{background:rgba(255,106,106,.14);color:var(--stand)}
+  .reply .l{font-size:.86rem;line-height:1.75;white-space:nowrap}
+  .reply .l.mut{color:var(--ink-dim);white-space:normal}
+  .reply .l .g{color:var(--value)} .reply .l .r{color:var(--stand)} .reply .l .tag{color:var(--gold)}
+  .gates{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .gate{font-size:.82rem;color:var(--ink-dim);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.5rem .75rem}
+  .gate b{color:var(--ink);font-weight:600}
+  .usebox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;font-size:.86rem;line-height:1.9;color:var(--ink);overflow-x:auto;white-space:nowrap}
+  .usebox .tag{color:var(--gold)} .usebox .c{color:var(--ink-faint)}
+  footer{border-top:1px solid var(--line);margin-top:28px;padding:34px 0 48px;color:var(--ink-dim);font-size:.87rem}
+  .foot-links{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:14px}
+  .foot-links a:hover{color:var(--value)}
+  .disc{max-width:760px;color:var(--ink-faint);line-height:1.65}
+  @media (max-width:640px){.replies{grid-template-columns:1fr}.nav-links .hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><img class="logo" src="logo.png" alt="PolyRobin logo">PolyRobin</div>
+    <div class="nav-links">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#use">Use it</a>
+      <a href="https://github.com/PhantomCapAI/PolyRobin" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="rings" aria-hidden="true"></div>
+    <div class="inner">
+      <span class="eyebrow">Prediction-market co-pilot · on BankrBot</span>
+      <h1>Find the edge<span class="dot">.</span><br>Or walk away<span class="dot no">.</span></h1>
+      <p class="lede">A safety-first prediction-market analyst. Tag it on X — it builds its own probability, shows the edge and the math, runs seven hard safety gates, and stands down when there's no edge.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://x.com/bankrbot" target="_blank" rel="noopener">Try it on X →</a>
+        <a class="btn ghost" href="https://github.com/PhantomCapAI/PolyRobin" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="how">
+    <div class="h2">Not a casino. An analyst.</div>
+    <p class="sub">A seamless BankrBot × Polymarket integration — analyze and act on prediction markets, right from X.</p>
+    <div class="grid">
+      <div class="card"><div class="k">Estimate</div><h3>Independent probability</h3><p>Forms its own read from news, on-chain signals, sentiment, and the resolution criteria — not the market's own price.</p></div>
+      <div class="card"><div class="k">Edge</div><h3>Transparent math</h3><p>Shows its probability vs. the market price → expected value, net of fees and slippage. Every number, in the open.</p></div>
+      <div class="card"><div class="k">Risk</div><h3>Seven hard gates</h3><p>Daily-loss limit, per-market and category caps, a conviction + edge floor, an always-on confirmation, a liquidity floor.</p></div>
+      <div class="card"><div class="k">Discipline</div><h3>It says no</h3><p>No real edge? It stands down. "Doing nothing" is a frequent — and correct — output. It never manufactures conviction on noise.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="h2">Place your bet — or walk away.</div>
+    <p class="sub">You'll know exactly where the edge is, either way.</p>
+    <div class="replies mono tnum">
+      <div class="reply">
+        <div class="head"><span class="verdict v">Value</span><span style="color:var(--ink-faint)">a real edge</span></div>
+        <div class="l">Will &lt;fighter&gt; win tonight? · Polymarket</div>
+        <div class="l">YES 0.52 · est 0.58 · conv 68/100</div>
+        <div class="l">edge +6pts → net EV <span class="g">+11.5%</span> · gate 4 ✅</div>
+        <div class="l mut">recent form + matchup favor &lt;fighter&gt; → want to size a bet? tell me your stake, or ask <span class="tag">why</span></div>
+      </div>
+      <div class="reply">
+        <div class="head"><span class="verdict s">Stand down</span><span style="color:var(--ink-faint)">no edge</span></div>
+        <div class="l">15-min BTC up/down · Polymarket</div>
+        <div class="l">up 0.495 · down 0.505 · ~coin-flip</div>
+        <div class="l">taker fees erase any edge · gate 4 <span class="r">❌</span></div>
+        <div class="l mut">near-efficient noise; no durable edge → standing down. not worth the fee.</div>
+      </div>
+    </div>
+    <div class="gates">
+      <span class="gate"><b>1</b> daily loss</span>
+      <span class="gate"><b>2</b> per-market cap</span>
+      <span class="gate"><b>3</b> category cap</span>
+      <span class="gate"><b>4</b> conviction + edge</span>
+      <span class="gate"><b>5</b> confirmation</span>
+      <span class="gate"><b>6</b> deployed cap</span>
+      <span class="gate"><b>7</b> liquidity floor</span>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="h2">How to use it</div>
+    <p class="sub">Tag <strong>@bankrbot</strong> on X (or in the Bankr terminal) and name the skill. It replies with the analysis and asks before anything moves.</p>
+    <div class="usebox mono">
+      <span class="c"># analyze</span><br>
+      @bankrbot using the polyrobin skill, what's the edge on "&lt;market&gt;"?<br>
+      <span class="c"># discover</span><br>
+      @bankrbot using the polyrobin skill, show me the markets for the World Cup winner<br>
+      <span class="c"># friend bet</span><br>
+      @bankrbot using the polyrobin skill, bet $100 my friend loses money on memes this week
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-links">
+      <a href="https://github.com/PhantomCapAI/PolyRobin" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://x.com/bankrbot" target="_blank" rel="noopener">@bankrbot</a>
+      <a href="https://x.com/PhantomCap_ai" target="_blank" rel="noopener">@PhantomCap_ai</a>
+    </div>
+    <p class="disc">PolyRobin is a decision-support tool, <strong>not financial advice</strong>. Prediction markets are speculative and can lose 100% of staked capital. It analyzes and guides — it never custodies funds or keys, and every action needs your explicit confirmation. Availability and legality vary by jurisdiction; you are responsible for compliance.</p>
+  </footer>
+</div>
+</body>
+</html>
